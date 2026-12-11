@@ -1,0 +1,268 @@
+Dec11 18:19
+
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Telebirr Pay Bill</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0b0717; color: #f8f7ff; padding-bottom: 88px; }
+    .wrap { max-width: 480px; margin: 0 auto; padding: 16px; }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .pill { background: rgba(139,92,246,0.22); color: #ddd6fe; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; display: inline-block; }
+    .card { background: #1a1233; border: 1px solid rgba(167,139,250,0.2); border-radius: 16px; padding: 14px; margin-bottom: 10px; }
+    .hero { background: linear-gradient(135deg, #6d28d9, #9333ea); border-radius: 20px; padding: 20px; margin-bottom: 14px; }
+    .bal { font-size: 32px; font-weight: 900; margin: 6px 0; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .btn { background: #7c3aed; color: #fff; border: none; border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .btn.sec { background: rgba(255,255,255,0.12); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .lvbox { background: #1a1233; border: 1px solid rgba(167,139,250,0.2); border-radius: 12px; padding: 10px 4px; text-align: center; font-size: 12px; font-weight: 800; color: #b3aad6; }
+    .lvbox.now { background: #7c3aed; color: #fff; border-color: #c084fc; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .dock { position: fixed; left: 8px; right: 8px; bottom: 8px; max-width: 464px; margin: 0 auto; background: #150e2b; border: 1px solid rgba(167,139,250,0.3); border-radius: 16px; padding: 6px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; z-index: 99; }
+    .dock button { background: none; border: none; color: #b3aad6; font-size: 11px; font-weight: 700; padding: 9px 2px; border-radius: 10px; cursor: pointer; }
+    .dock button.active { background: #7c3aed; color: #fff; }
+    input { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid rgba(167,139,250,0.25); background: #100a21; color: #fff; margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <b style="font-size:18px;">● Telebirr Pay Bill</b>
+      <span class="pill" id="top-lv">Level 1 / 7</span>
+    </div>
+
+    <div id="page-home" class="page active">
+      <div class="hero">
+        <div style="font-size:12px;opacity:0.9;">ጠቅላላ ቀሪ ሂሳብ</div>
+        <div class="bal" id="home-bal">0 ETB</div>
+        <div style="font-size:12px;" id="home-lv">Level 1 / 7</div>
+      </div>
+      <div class="row" style="margin-bottom:10px;">
+        <b>የTelegram Chanel ተቀላቀል እና 25 ብር አግኝ</b>
+        <span class="pill" id="task-cnt">0 ተግባራት</span>
+      </div>
+      <div id="home-list"></div>
+    </div>
+
+    <div id="page-earn" class="page">
+      <b style="display:block;margin-bottom:10px;">ደረጃዎች (Levels 1 - 7)</b>
+      <div class="grid4" id="lv-grid"></div>
+      <div id="earn-list"></div>
+    </div>
+
+    <div id="page-top" class="page">
+      <div class="row" style="margin-bottom:10px;">
+        <b>ከፍተኛ ገቢ ያላቸው</b>
+        <span class="pill">በየ2 ቀኑ ይቀያየራል</span>
+      </div>
+      <div id="top-list"></div>
+    </div>
+
+    <div id="page-invite" class="page">
+      <div class="card">
+        <div class="row"><span>የተጋበዙ ሰዎች</span><b id="ref-cnt">0</b></div>
+        <div class="row" style="margin-top:8px;"><span>የግብዣ ሽልማት</span><b style="color:#34d399;">50 ETB</b></div>
+        <div class="card" id="inv-link" style="background:#100a21;margin:12px 0;word-break:break-all;font-size:12px;">https://t.me/TelebirrPayBillBot?start=ref_7261209643</div>
+        <button type="button" class="btn" style="width:100%;" id="copy-btn">Copy Link</button>
+      </div>
+    </div>
+
+    <div id="page-withdraw" class="page">
+      <div class="card">
+        <div class="row" style="margin-bottom:8px;"><span>ቀሪ ሂሳብ</span><b id="wd-bal">0 ETB</b></div>
+        <div id="wd-reqs" style="font-size:13px;color:#b3aad6;line-height:1.7;"></div>
+        <input id="wd-acc" type="text" placeholder="Telebirr / CBE / ስልክ ያስገቡ" />
+        <button type="button" class="btn" style="width:100%;" id="wd-btn" disabled>Withdraw አድርግ</button>
+        <div id="wd-status" style="margin-top:8px;font-size:12px;color:#fbbf24;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dock" id="dock">
+    <button type="button" class="active" data-p="home">መነሻ</button>
+    <button type="button" data-p="earn">Earn</button>
+    <button type="button" data-p="top">Top</button>
+    <button type="button" data-p="invite">ጋብዝ</button>
+    <button type="button" data-p="withdraw">Withdraw</button>
+  </div>
+
+  <script>
+    const uid = new URLSearchParams(location.search).get("uid") || 7261209643;
+    const TG_LABEL = "የTelegram Chanel ተቀላቀል እና 25 ብር አግኝ";
+
+    const S = {
+      balance: 0,
+      level: 1,
+      totalLevels: 7,
+      referrals: 0,
+      ageDays: 1,
+      done: [],
+      tasks: [
+        { id: 1, lv: 1, t: "telegram_join", title: TG_LABEL, url: "https://t.me/MTlive06", rew: 25 },
+        { id: 2, lv: 1, t: "telegram_join", title: TG_LABEL, url: "https://t.me/afrostyle2", rew: 25 },
+        { id: 3, lv: 1, t: "telegram_join", title: TG_LABEL, url: "https://t.me/usapartytm", rew: 25 },
+        { id: 4, lv: 1, t: "telegram_join", title: TG_LABEL, url: "https://t.me/makhi64", rew: 25 },
+        { id: 5, lv: 2, t: "telegram_join", title: TG_LABEL, url: "https://t.me/swizbanker", rew: 25 },
+        { id: 6, lv: 2, t: "telegram_join", title: TG_LABEL, url: "https://t.me/moneymakerusdt", rew: 25 },
+        { id: 7, lv: 2, t: "telegram_join", title: TG_LABEL, url: "https://t.me/techinfomt", rew: 25 },
+        { id: 8, lv: 2, t: "telegram_join", title: TG_LABEL, url: "https://t.me/loanmaker", rew: 25 },
+        { id: 9, lv: 3, t: "tiktok_later", title: "TikTok Follow (በቀጣይ Update ይመጣል)", url: "", rew: 30, wait: true },
+        { id: 10, lv: 3, t: "extra", title: "ተጨማሪ ተግባር #1", url: "https://t.me/telegram", rew: 25 },
+        { id: 11, lv: 4, t: "extra", title: "ተጨማሪ ተግባር #2", url: "https://t.me/telegram", rew: 25 },
+        { id: 12, lv: 5, t: "extra", title: "ተጨማሪ ተግባር #3", url: "https://t.me/telegram", rew: 25 },
+        { id: 13, lv: 6, t: "extra", title: "ተጨማሪ ተግባር #4", url: "https://t.me/telegram", rew: 25 },
+        { id: 14, lv: 7, t: "extra", title: "ተጨማሪ ተግባር #5", url: "https://t.me/telegram", rew: 25 }
+      ]
+    };
+
+    function topListData() {
+      const pfx = ["ab", "be", "se", "da", "ha", "br", "ti", "mi", "me", "sa"];
+      const blk = Math.floor(Date.now() / (2 * 86400 * 1000));
+      return Array.from({ length: 10 }, (_, i) => {
+        const s = (blk * 37 + i * 19) % 1000;
+        return {
+          name: "@" + pfx[(i + blk) % pfx.length] + "***" + (10 + ((s + i * 11) % 89)),
+          bal: 5000 + ((s * 25 + (9 - i) * 2300) % 25001),
+          lv: 4 + ((s + i) % 4)
+        };
+      }).sort((a, b) => b.bal - a.bal);
+    }
+
+    async function tryVerify(task) {
+      try {
+        const r = await fetch("/api/complete-task", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ uid: Number(uid), task_id: task.id })
+        });
+        const j = await r.json();
+        if (r.ok && j.ok) {
+          S.done.push(task.id);
+          S.balance += task.rew;
+          render();
+          alert("✅ ተረጋግጧል! +" + task.rew + " ETB");
+        } else {
+          alert("❌ " + (j.error || "ቻናሉን Join ማድረግዎን ያረጋግጡ።"));
+        }
+      } catch (e) {
+        alert("❌ ቦቱ በቻናሉ Admin ሆኖ Join መደረጉን ሳያረጋግጥ 'ተጠናቋል' አይልም።");
+      }
+    }
+
+    function makeTaskEl(task) {
+      const d = document.createElement("div");
+      d.className = "card row";
+      const isDone = S.done.includes(task.id);
+      const locked = task.lv > S.level;
+
+      const left = document.createElement("div");
+      left.innerHTML =
+        '<span class="pill">Lv ' + task.lv + '</span> ' +
+        '<span class="pill">' + (task.t === "telegram_join" ? "Telegram" : task.wait ? "TikTok • Update" : "ተጨማሪ") + '</span>' +
+        '<div style="font-weight:700;margin-top:5px;">' + task.title + '</div>';
+
+      const right = document.createElement("div");
+      if (task.wait) {
+        right.innerHTML = '<span class="pill" style="color:#fbbf24;">ቀጣይ Update</span>';
+      } else if (isDone) {
+        right.innerHTML = '<span class="pill" style="color:#34d399;">ተጠናቋል</span>';
+      } else if (locked) {
+        right.innerHTML = '<span class="pill">🔒 Lv ' + task.lv + '</span>';
+      } else {
+        if (task.url) {
+          const openB = document.createElement("button");
+          openB.type = "button";
+          openB.className = "btn sec";
+          openB.textContent = "Join";
+          openB.onclick = () => { try { window.open(task.url, "_blank"); } catch (e) {} };
+          right.appendChild(openB);
+        }
+        const chkB = document.createElement("button");
+        chkB.type = "button";
+        chkB.className = "btn";
+        chkB.style.marginLeft = "4px";
+        chkB.textContent = "Check +" + task.rew;
+        chkB.onclick = () => tryVerify(task);
+        right.appendChild(chkB);
+      }
+
+      d.appendChild(left);
+      d.appendChild(right);
+      return d;
+    }
+
+    function render() {
+      document.getElementById("top-lv").textContent = "Level " + S.level + " / 7";
+      document.getElementById("home-bal").textContent = S.balance.toLocaleString() + " ETB";
+      document.getElementById("home-lv").textContent = "Level " + S.level + " / 7";
+      document.getElementById("task-cnt").textContent = S.tasks.length + " ተግባራት";
+      document.getElementById("wd-bal").textContent = S.balance.toLocaleString() + " ETB";
+      document.getElementById("ref-cnt").textContent = String(S.referrals);
+
+      const h = document.getElementById("home-list");
+      const e = document.getElementById("earn-list");
+      h.innerHTML = "";
+      e.innerHTML = "";
+      S.tasks.forEach(t => {
+        h.appendChild(makeTaskEl(t));
+        e.appendChild(makeTaskEl(t));
+      });
+
+      const g = document.getElementById("lv-grid");
+      g.innerHTML = "";
+      for (let i = 1; i <= 7; i++) {
+        const b = document.createElement("div");
+        b.className = "lvbox" + (i === S.level ? " now" : "");
+        b.textContent = (i <= S.level ? "" : "🔒 ") + "Lv " + i;
+        g.appendChild(b);
+      }
+
+      const tl = document.getElementById("top-list");
+      tl.innerHTML = "";
+      topListData().forEach((x, idx) => {
+        const r = document.createElement("div");
+        r.className = "card row";
+        r.innerHTML = '<div><b>#' + (idx + 1) + '</b> ' + x.name + ' <span class="pill">Lv.' + x.lv + '</span></div><b>' + x.bal.toLocaleString() + ' ETB</b>';
+        tl.appendChild(r);
+      });
+
+      const ok = S.balance >= 4000 && S.referrals >= 5 && S.level >= 4 && S.ageDays >= 20;
+      document.getElementById("wd-reqs").innerHTML =
+        "• ሂሳብ: " + S.balance + " / 4000 ETB<br>" +
+        "• Referrals: " + S.referrals + " / 5<br>" +
+        "• Level: " + S.level + " / 4<br>" +
+        "• ዕድሜ: " + S.ageDays + " / 20 ቀን";
+      document.getElementById("wd-btn").disabled = !ok;
+    }
+
+    document.querySelectorAll("#dock button").forEach(b => {
+      b.onclick = function () {
+        document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+        document.getElementById("page-" + this.dataset.p).classList.add("active");
+        document.querySelectorAll("#dock button").forEach(x => x.classList.remove("active"));
+        this.classList.add("active");
+      };
+    });
+
+    document.getElementById("copy-btn").onclick = () => {
+      const txt = document.getElementById("inv-link").textContent;
+      try { navigator.clipboard.writeText(txt); } catch (e) {}
+      alert("ተቀድቷል!");
+    };
+
+    document.getElementById("wd-btn").onclick = () => {
+      document.getElementById("wd-status").textContent = "ጥያቄ ተልኳል።";
+    };
+
+    render();
+  </script>
+</body>
+</html>
+
+
